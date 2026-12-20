@@ -21,9 +21,9 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.network.protocol.Packet;
-import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.dimension.end.EnderDragonFight;
+import net.minecraft.world.level.entity.PersistentEntitySectionManager;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.UnknownNullability;
@@ -118,7 +118,7 @@ public class FakeWorld extends ServerLevel {
     private final BlockOpenContext context;
 
 	private FakeWorld() {
-		super(null, null, null, null, null, null, false, 0, List.of(), false);
+		super(null, null, null, null, null, null, List.of(), false);
 		throw new IllegalStateException("FakeWorld constructor should not be used.");
 	}
 
@@ -228,6 +228,11 @@ public class FakeWorld extends ServerLevel {
 	@Override
 	public void blockEntityChanged(BlockPos pos) {
         this.ifHandlesOrElse(pos, () -> this.context.openerConsumer(BlockScreenOpener::onMarkDirty), () -> this.delegate().blockEntityChanged(pos));
+	}
+
+	@Override
+	public PersistentEntitySectionManager<Entity> getEntityManager() {
+		return this.delegate().getEntityManager();
 	}
 
 	@Override
@@ -431,8 +436,13 @@ public class FakeWorld extends ServerLevel {
 	}
 
 	@Override
-	public Holder<Biome> getNoiseBiome(int biomeX, int biomeY, int biomeZ) {
-		return this.delegate().getNoiseBiome(biomeX, biomeY, biomeZ);
+	public Holder<Biome> getBiome(int x, int y, int z) {
+		return this.delegate().getBiome(x, y, z);
+	}
+
+	@Override
+	public Holder<Biome> getUncachedBiome(int x, int y, int z) {
+		return this.delegate().getUncachedBiome(x, y, z);
 	}
 
 	@Override
@@ -767,11 +777,6 @@ public class FakeWorld extends ServerLevel {
 	@Override
 	public void setBlocksDirty(BlockPos pos, BlockState old, BlockState updated) {
         this.delegate().setBlocksDirty(pos, old, updated);
-	}
-
-	@Override
-	public Holder<Biome> getUncachedNoiseBiome(int biomeX, int biomeY, int biomeZ) {
-		return this.delegate().getUncachedNoiseBiome(biomeX, biomeY, biomeZ);
 	}
 
 	@Override
@@ -1202,11 +1207,6 @@ public class FakeWorld extends ServerLevel {
 	}
 
 	 */
-
-	@Override
-	public BiomeManager getBiomeManager() {
-		return this.delegate().getBiomeManager();
-	}
 
 	@Override
 	public void unload(LevelChunk chunk) {
